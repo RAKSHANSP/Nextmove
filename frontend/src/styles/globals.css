@@ -1,0 +1,146 @@
+@import "tailwindcss";
+
+:root {
+  --navy-deep: #0b1220;
+  --navy-surface: #111a2e;
+  --navy-elevated: #17233b;
+
+  --bg-canvas: #f1f5f9;
+  --bg-card: #ffffff;
+  --bg-subtle: #f8fafc;
+
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+
+  --border-subtle: #e2e8f0;
+  --border-strong: #cbd5e1;
+
+  --accent-blue: #2563eb;
+  --accent-blue-hover: #1d4ed8;
+  --accent-blue-soft: #eff6ff;
+  --accent-blue-text: #1d4ed8;
+
+  --accent-teal: #0d9488;
+  --accent-teal-soft: #f0fdfa;
+  --accent-teal-text: #0f766e;
+
+  --accent-green: #15803d;
+  --success-soft: #ecfdf5;
+
+  --warning: #c2410c;
+  --warning-soft: #fff7ed;
+
+  --emergency: #dc2626;
+  --emergency-soft: #fef2f2;
+}
+
+html[data-contrast="high"] {
+  --bg-canvas: #000000;
+  --bg-card: #090d16;
+  --bg-subtle: #111827;
+
+  --text-primary: #ffffff;
+  --text-secondary: #e2e8f0;
+  --text-muted: #cbd5e1;
+
+  --border-subtle: #38bdf8;
+  --border-strong: #7dd3fc;
+
+  --accent-blue: #38bdf8;
+  --accent-blue-hover: #7dd3fc;
+  --accent-blue-soft: #0c2438;
+  --accent-blue-text: #7dd3fc;
+
+  --accent-teal: #2dd4bf;
+  --accent-teal-soft: #072b28;
+  --accent-teal-text: #5eead4;
+
+  --accent-green: #4ade80;
+  --success-soft: #052e16;
+
+  --warning: #fbbf24;
+  --warning-soft: #2e1b04;
+
+  --emergency: #f87171;
+  --emergency-soft: #350a0a;
+}
+
+html {
+  font-family: 'Inter', 'Manrope', 'Poppins', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-size: 16px;
+  scroll-behavior: smooth;
+}
+
+html[data-large-text="true"] {
+  font-size: 18px;
+}
+
+body {
+  margin: 0;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+h1, h2, h3, .font-display {
+  font-family: 'Manrope', 'Poppins', 'Inter', system-ui, sans-serif;
+}
+
+/* Custom crisp scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #94a3b8;
+  border-radius: 9999px;
+}
+
+/* Accessible focus styles */
+:focus-visible {
+  outline: 3px solid var(--accent-blue);
+  outline-offset: 2px;
+}
+
+html[data-contrast="high"] button,
+html[data-contrast="high"] input,
+html[data-contrast="high"] select {
+  border-width: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+html[data-reduced-motion="true"] *,
+html[data-reduced-motion="true"] *::before,
+html[data-reduced-motion="true"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+}
+
+@keyframes pulseRing {
+  0% {
+    box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.45);
+  }
+  70% {
+    box-shadow: 0 0 0 8px rgba(220, 38, 38, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(220, 38, 38, 0);
+  }
+}
+
+.emergency-pulse {
+  animation: pulseRing 2s infinite;
+}
