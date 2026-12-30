@@ -1,4 +1,5 @@
 
+import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import cors from 'cors';
@@ -69,25 +70,38 @@ export function createApp() {
   // Initialize Express
   const app = express();
 
-  // CORS configuration
+  // CORS configuration supporting localhost, configured CORS_ORIGIN, Render same-host, and GitHub Pages
   app.use(
-    cors({
-      origin: (origin, cb) => {
-        if (!origin) return cb(null, true);
+    cors((req, cb) => {
+      const origin = req.headers.origin;
+      if (!origin) {
+        return cb(null, { origin: true, credentials: true });
+      }
 
-        const isLocalhost =
-          /^https?:\/\/127\.0\.0\.1:\d+$/.test(origin) ||
-          /^https?:\/\/localhost:\d+$/.test(origin);
+      const reqHost = req.headers['x-forwarded-host'] || req.headers.host;
+      const isSameOrigin =
+        typeof reqHost === 'string' &&
+        (origin === `https://${reqHost}` || origin === `http://${reqHost}`);
 
-        if (ENV.CORS_ORIGINS.includes(origin) || isLocalhost) {
-          return cb(null, true);
-        }
+      const isLocalhost =
+        /^https?:\/\/127\.0\.0\.1(:\d+)?$/.test(origin) ||
+        /^https?:\/\/localhost(:\d+)?$/.test(origin);
 
-        return cb(
-          new Error(`CORS origin "${origin}" denied by server policy`)
-        );
-      },
-      credentials: true,
+      const isTrustedHosted =
+        /^https:\/\/[a-z0-9-]+\.onrender\.com$/.test(origin) ||
+        /^https:\/\/[a-z0-9-]+\.github\.io$/.test(origin);
+
+      if (
+        ENV.CORS_ORIGINS.includes('*') ||
+        ENV.CORS_ORIGINS.includes(origin) ||
+        isSameOrigin ||
+        isLocalhost ||
+        isTrustedHosted
+      ) {
+        return cb(null, { origin: true, credentials: true });
+      }
+
+      return cb(new Error(`CORS origin "${origin}" denied by server policy`));
     })
   );
 
@@ -127,13 +141,23 @@ export function createApp() {
     '../../frontend/dist'
   );
 
-  // Serve React static assets
-  app.use(express.static(frontendDistPath));
+  // Serve React static assets when built
+  if (fs.existsSync(frontendDistPath)) {
+    app.use(express.static(frontendDistPath));
 
-  // Serve React application for frontend routes
-  app.get('*', (_req, res) => {
-    res.sendFile(path.join(frontendDistPath, 'index.html'));
-  });
+    // Serve React application for non-API frontend routes
+    app.get('*', (_req, res) => {
+      res.sendFile(path.join(frontendDistPath, 'index.html'));
+    });
+  } else {
+    app.get('/', (_req, res) => {
+      res.status(200).json({
+        ok: true,
+        service: 'NEXMOVE API',
+        note: 'frontend/dist not found; build frontend or run Vite dev server separately.',
+      });
+    });
+  }
 
   // Centralized error handler
   app.use(errorMiddleware);

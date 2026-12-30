@@ -3,6 +3,7 @@ import { MotionConfig } from 'framer-motion';
 import { LIFT_FLOORS as FALLBACK_FLOORS } from '../data/sampleVehicles';
 import { INITIAL_PARKING_PLATFORMS } from '../data/parkingPlatforms';
 import {
+  API_BASE_URL,
   ApiClientError,
   BackendLiftSnapshot,
   BackendParkingSnapshot,
@@ -321,8 +322,15 @@ export const MobilityProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         applyParkingSnapshot(parkSnap);
       },
       onError: () => {
-        setApiStatus('disconnected');
-        setApiError('Lost real-time connection to backend server (http://localhost:5000).');
+        void systemApi
+          .getHealth()
+          .then((h) => {
+            if (!h?.ok) throw new Error('unhealthy');
+          })
+          .catch(() => {
+            setApiStatus('disconnected');
+            setApiError(`Lost connection to backend server (${API_BASE_URL}).`);
+          });
       },
     });
     sseRef.current = es;
